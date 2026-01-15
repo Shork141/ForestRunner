@@ -2,77 +2,47 @@ package ru.samsung.gamestudio.components;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-/**
- * Абстрактный класс для интерактивных компонентов
- * Предоставляет базовую функциональность для взаимодействия
- */
 public abstract class InteractiveView extends View {
-    protected boolean isEnabled;
-    protected boolean isVisible;
-    
-    public InteractiveView(float x, float y, float width, float height) {
-        super(x, y, width, height);
-        this.isEnabled = true;
-        this.isVisible = true;
-    }
-    
+    protected boolean isEnabled = true;
+    protected boolean isVisible = true;
+
     public InteractiveView(float x, float y) {
         super(x, y);
-        this.isEnabled = true;
-        this.isVisible = true;
     }
-    
-    /**
-     * Проверяет, находится ли точка внутри компонента
-     */
-    public boolean isHit(float tx, float ty) {
-        if (!isEnabled || !isVisible) return false;
-        return (tx >= x && tx <= x + width && ty >= y && ty <= y + height);
+
+    public InteractiveView(float x, float y, float width, float height) {
+        super(x, y, width, height);
     }
-    
-    /**
-     * Обрабатывает касание
-     */
-    public abstract void onTouch(float tx, float ty);
-    
-    /**
-     * Включает/выключает компонент
-     */
-    public void setEnabled(boolean enabled) {
-        this.isEnabled = enabled;
+
+    public boolean isVisible() {
+        return this.isVisible;
     }
-    
-    /**
-     * Показывает/скрывает компонент
-     */
+
     public void setVisible(boolean visible) {
         this.isVisible = visible;
     }
-    
-    /**
-     * Проверяет, включен ли компонент
-     */
+
     public boolean isEnabled() {
-        return isEnabled;
+        return this.isEnabled;
     }
-    
-    /**
-     * Проверяет, видим ли компонент
-     */
-    public boolean isVisible() {
-        return isVisible;
+
+    public void setEnabled(boolean enabled) {
+        this.isEnabled = enabled;
     }
-    
+
+    public boolean isHit(float tx, float ty) {
+        if (isEnabled && isVisible) {
+            return tx >= x && tx <= x + width && ty >= y && ty <= y + height;
+        }
+        return false;
+    }
+
     @Override
     public void draw(SpriteBatch batch) {
-        if (isVisible) {
-            drawContent(batch);
-        }
+        if (this.isVisible) drawContent(batch);
     }
-    
-    /**
-     * Рисует содержимое компонента
-     * Должен быть переопределен в наследниках
-     */
+
+    public abstract void onTouch(float tx, float ty);
+
     protected abstract void drawContent(SpriteBatch batch);
 }

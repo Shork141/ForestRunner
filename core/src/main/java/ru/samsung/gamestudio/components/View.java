@@ -5,11 +5,15 @@ import com.badlogic.gdx.utils.Disposable;
 
 public class View implements Disposable {
 
-    public float x;
-    public float y;
-
-    public float width;
     public float height;
+    public float width;
+    public float y;
+    public float x;
+
+    public View(float x, float y) {
+        this.x = x;
+        this.y = y;
+    }
 
     public View(float x, float y, float width, float height) {
         this.x = x;
@@ -18,19 +22,17 @@ public class View implements Disposable {
         this.height = height;
     }
 
-    public View(float x, float y) {
-        this.x = x;
-        this.y = y;
-    }
-
     public boolean isHit(float tx, float ty) {
-        return (tx >= x && tx <= x + width && ty >= y && ty <= y + height);
-    }
-
-    public void draw(SpriteBatch batch) {
+        if (tx >= this.x && tx <= this.x + this.width) {
+            return ty >= this.y && ty <= this.y + this.height;
+        }
+        return false;
     }
 
     @Override
     public void dispose() {
+    }
+
+    public void draw(SpriteBatch batch) {
     }
 }

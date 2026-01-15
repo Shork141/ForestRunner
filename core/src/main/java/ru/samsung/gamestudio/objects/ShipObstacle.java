@@ -5,86 +5,71 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import ru.samsung.gamestudio.GameSettings;
 
 public class ShipObstacle {
-    private Texture texture;
+    private boolean active = false;
+    private float baseSpeed = 250f;
+    private float height = 40;
+    private float speed;
+    private float speedMultiplier = 1.0f;
+    private float width = 60;
     private float x;
     private float y;
-    private float width;
-    private float height;
-    private float speed;
-    private float baseSpeed; // Базовая скорость
-    private float speedMultiplier; // Множитель скорости
-    private boolean active;
-    
-    public ShipObstacle(String texturePath) {
-        this.texture = new Texture(texturePath);
-        // Настройки фильтрации для сглаживания
+    private Texture texture;
+
+    public ShipObstacle(String path) {
+        this.texture = new Texture(path);
         this.texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        this.width = 60;  // Размер корабля
-        this.height = 40;
-        this.baseSpeed = 250f; // Базовая скорость движения корабля
         this.speed = baseSpeed;
-        this.speedMultiplier = 1.0f; // Начальный множитель скорости
-        this.active = false;
-        this.x = GameSettings.SCREEN_WIDTH; // Начинаем за экраном
-        this.y = 0;
-    }
-    
-    public void spawn(float yPosition) {
         this.x = GameSettings.SCREEN_WIDTH;
-        this.y = yPosition;
+    }
+
+    public void setSpeedMultiplier(float m) {
+        this.speedMultiplier = m;
+        this.speed = this.baseSpeed * this.speedMultiplier;
+    }
+
+    public boolean isCollidingWith(Player player) {
+        if (!this.active) return false;
+
+        boolean overlapX = this.x < player.getX() + player.getWidth() && this.x + this.width > player.getX();
+        boolean overlapY = this.y < player.getY() + player.getHeight() && this.y + this.height > player.getY();
+
+        return overlapX && overlapY;
+    }
+
+    public void spawn(float yPos) {
+        this.x = GameSettings.SCREEN_WIDTH;
+        this.y = yPos;
         this.active = true;
     }
-    
+
     public void update(float delta) {
-        if (active) {
-            // Обновляем текущую скорость на основе множителя
-            speed = baseSpeed * speedMultiplier;
-            x -= speed * delta;
-            
-            // Если корабль вышел за левый край экрана, деактивируем его
-            if (x + width < 0) {
-                active = false;
+        if (this.active) {
+            this.x -= (this.baseSpeed * this.speedMultiplier) * delta;
+
+            if (this.x + this.width < 0) {
+                this.active = false;
             }
         }
     }
-    
+
     public void draw(SpriteBatch batch) {
-        if (active) {
-            // Рисуем с округлением для плавности
-            batch.draw(texture, 
-                      Math.round(x), Math.round(y), 
-                      width, height);
+        if (this.active) {
+            batch.draw(this.texture, (float)Math.floor(this.x), (float)Math.floor(this.y), this.width, this.height);
         }
     }
-    
-    public boolean isCollidingWith(Player player) {
-        if (!active) return false;
-        
-        // Простая проверка коллизии AABB (Axis-Aligned Bounding Box)
-        return (x < player.getX() + player.getWidth() &&
-                x + width > player.getX() &&
-                y < player.getY() + player.getHeight() &&
-                y + height > player.getY());
-    }
-    
+
+    public boolean isActive() { return this.active; }
+    public void setActive(boolean state) { this.active = state; }
+
+    public float getX() { return this.x; }
+    public float getY() { return this.y; }
+    public float getWidth() { return this.width; }
+    public float getHeight() { return this.height; }
+    public float getSpeedMultiplier() { return this.speedMultiplier; }
+
     public void dispose() {
-        texture.dispose();
+        if (this.texture != null) {
+            this.texture.dispose();
+        }
     }
-    
-    // Геттеры
-    public boolean isActive() { return active; }
-    public float getX() { return x; }
-    public float getY() { return y; }
-    public float getWidth() { return width; }
-    public float getHeight() { return height; }
-    
-    // Сеттеры
-    public void setActive(boolean active) { this.active = active; }
-    public void setSpeedMultiplier(float multiplier) { 
-        this.speedMultiplier = multiplier;
-        this.speed = baseSpeed * speedMultiplier;
-    }
-    
-    // Геттеры для ускорения
-    public float getSpeedMultiplier() { return speedMultiplier; }
 }

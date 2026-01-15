@@ -3,106 +3,79 @@ package ru.samsung.gamestudio.managers;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.utils.Json;
-
 import java.util.ArrayList;
 import java.util.Collections;
 
 public class MemoryManager {
 
-    private static final Preferences preferences = Gdx.app.getPreferences("GravityFlipRunner_Saves");
-
-    // Настройки звука
-    public static void saveSoundSettings(boolean isOn) {
-        preferences.putBoolean("isSoundOn", isOn);
-        preferences.flush();
-    }
+    private static final Preferences prefs = Gdx.app.getPreferences("GravityFlipRunner_Saves");
 
     public static boolean loadIsSoundOn() {
-        return preferences.getBoolean("isSoundOn", true);
+        return prefs.getBoolean("isSoundOn", true);
     }
 
-    // Настройки музыки
-    public static void saveMusicSettings(boolean isOn) {
-        preferences.putBoolean("isMusicOn", isOn);
-        preferences.flush();
+    public static void saveSoundSettings(boolean isOn) {
+        prefs.putBoolean("isSoundOn", isOn);
+        prefs.flush();
     }
 
     public static boolean loadIsMusicOn() {
-        return preferences.getBoolean("isMusicOn", true);
+        return prefs.getBoolean("isMusicOn", true);
     }
 
-    // Таблица рекордов
-    public static void saveTableOfRecords(ArrayList<Integer> table) {
-        Json json = new Json();
-        String tableInString = json.toJson(table);
-        preferences.putString("recordTable", tableInString);
-        preferences.flush();
+    public static void saveMusicSettings(boolean isOn) {
+        prefs.putBoolean("isMusicOn", isOn);
+        prefs.flush();
     }
 
     public static ArrayList<Integer> loadRecordsTable() {
-        if (!preferences.contains("recordTable")) {
-            return new ArrayList<>();
+        if (prefs.contains("recordTable")) {
+            String data = prefs.getString("recordTable");
+            ArrayList<Integer> list = new Json().fromJson(ArrayList.class, data);
+            return list != null ? list : new ArrayList<Integer>();
         }
-
-        String scores = preferences.getString("recordTable");
-        Json json = new Json();
-        ArrayList<Integer> table = json.fromJson(ArrayList.class, scores);
-        return table != null ? table : new ArrayList<>();
+        return new ArrayList<Integer>();
     }
 
-    // Добавление нового результата в таблицу рекордов
-    public static void addNewScore(int score) {
-        ArrayList<Integer> records = loadRecordsTable();
-        
-        // Добавляем новый результат
-        records.add(score);
-        
-        // Сортируем по убыванию (лучшие результаты вверху)
-        Collections.sort(records, Collections.reverseOrder());
-        
-        // Оставляем только топ-5 результатов
-        if (records.size() > 5) {
-            records = new ArrayList<>(records.subList(0, 5));
-        }
-        
-        // Сохраняем обновленную таблицу
-        saveTableOfRecords(records);
+    public static void saveTableOfRecords(ArrayList<Integer> table) {
+        prefs.putString("recordTable", new Json().toJson(table));
+        prefs.flush();
     }
 
-    // Получение топ-5 результатов
-    public static ArrayList<Integer> getTop5Records() {
-        ArrayList<Integer> records = loadRecordsTable();
-        
-        // Если записей меньше 5, дополняем нулями
-        while (records.size() < 5) {
-            records.add(0);
-        }
-        
-        // Возвращаем только топ-5
-        if (records.size() > 5) {
-            return new ArrayList<>(records.subList(0, 5));
-        }
-        
-        return records;
-    }
-
-    // Проверка, является ли результат рекордом
     public static boolean isNewRecord(int score) {
-        ArrayList<Integer> records = loadRecordsTable();
-        
-        // Если записей меньше 5, то это всегда рекорд
-        if (records.size() < 5) {
-            return true;
-        }
-        
-        // Проверяем, больше ли новый результат худшего из топ-5
-        int worstRecord = records.get(records.size() - 1);
-        return score > worstRecord;
+        ArrayList<Integer> data = loadRecordsTable();
+        if (data.size() < 5) return true;
+        return score > data.get(data.size() - 1);
     }
 
-    // Очистка всех данных
+    public static void addNewScore(int val) {
+        ArrayList<Integer> list = loadRecordsTable();
+        list.add(val);
+        Collections.sort(list, Collections.reverseOrder());
+
+        if (list.size() > 5) {
+            ArrayList<Integer> top = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                top.add(list.get(i));
+            }
+            saveTableOfRecords(top);
+        } else {
+            saveTableOfRecords(list);
+        }
+    }
+
+    public static ArrayList<Integer> getTop5Records() {
+        ArrayList<Integer> res = loadRecordsTable();
+        while (res.size() < 5) res.add(0);
+
+        if (res.size() > 5) {
+            return new ArrayList<>(res.subList(0, 5));
+        }
+        return res;
+    }
+
     public static void clearAllData() {
-        preferences.clear();
-        preferences.flush();
+        prefs.clear();
+        prefs.flush();
     }
 }

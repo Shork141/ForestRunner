@@ -5,78 +5,64 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import ru.samsung.gamestudio.GameSettings;
 
 public class Coin {
-    private Texture texture;
+    private boolean active = false;
+    private float height = 30;
+    private float speed = 250f;
+    private float width = 30;
     private float x;
-    private float y;
-    private float width;
-    private float height;
-    private float speed;
-    private boolean active;
-    private int value; // Стоимость монеты в очках
-    
-    public Coin(String texturePath) {
-        this.texture = new Texture(texturePath);
-        // Настройки фильтрации для сглаживания
+    private float y = 0;
+    private int value = 1;
+    private Texture texture;
+
+    public Coin(String path) {
+        this.texture = new Texture(path);
         this.texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        this.width = 30;  // Размер монеты
-        this.height = 30;
-        this.speed = 250f; // Скорость движения монеты (как у препятствий)
-        this.active = false;
-        this.value = 1; // 1 монета = 1 очко
-        this.x = GameSettings.SCREEN_WIDTH; // Начинаем за экраном
-        this.y = 0;
-    }
-    
-    public void spawn(float yPosition) {
         this.x = GameSettings.SCREEN_WIDTH;
-        this.y = yPosition;
+    }
+
+    public void spawn(float yPos) {
+        this.y = yPos;
+        this.x = GameSettings.SCREEN_WIDTH;
         this.active = true;
     }
-    
-    public void update(float delta) {
+
+    public boolean isCollidingWith(Player player) {
         if (active) {
-            x -= speed * delta;
-            
-            // Если монета вышла за левый край экрана, деактивируем её
-            if (x + width < 0) {
-                active = false;
+            return x < player.getX() + player.getWidth() &&
+                    x + width > player.getX() &&
+                    y < player.getY() + player.getHeight() &&
+                    y + height > player.getY();
+        }
+        return false;
+    }
+
+    public void update(float delta) {
+        if (this.active) {
+            this.x -= this.speed * delta;
+            if (this.x + this.width < 0) {
+                this.active = false;
             }
         }
     }
-    
+
     public void draw(SpriteBatch batch) {
-        if (active) {
-            // Рисуем с округлением для плавности
-            batch.draw(texture, 
-                      Math.round(x), Math.round(y), 
-                      width, height);
+        if (this.active) {
+            batch.draw(this.texture, Math.round(this.x), Math.round(this.y), this.width, this.height);
         }
     }
-    
-    public boolean isCollidingWith(Player player) {
-        if (!active) return false;
-        
-        // Простая проверка коллизии AABB (Axis-Aligned Bounding Box)
-        return (x < player.getX() + player.getWidth() &&
-                x + width > player.getX() &&
-                y < player.getY() + player.getHeight() &&
-                y + height > player.getY());
-    }
-    
-    public void dispose() {
-        texture.dispose();
-    }
-    
-    // Геттеры
-    public boolean isActive() { return active; }
-    public float getX() { return x; }
-    public float getY() { return y; }
-    public float getWidth() { return width; }
-    public float getHeight() { return height; }
-    public int getValue() { return value; }
-    
-    // Сеттеры
-    public void setActive(boolean active) { this.active = active; }
-    public void setValue(int value) { this.value = value; }
-}
 
+    public int getValue() { return this.value; }
+    public void setValue(int v) { this.value = v; }
+
+    public boolean isActive() { return this.active; }
+    public void setActive(boolean state) { this.active = state; }
+
+    public float getX() { return this.x; }
+    public float getY() { return this.y; }
+    public float getWidth() { return this.width; }
+    public float getHeight() { return this.height; }
+
+    public void dispose() {
+        if (this.texture != null) this.texture.dispose();
+    }
+}

@@ -7,31 +7,32 @@ import ru.samsung.gamestudio.managers.SoundManager;
 import ru.samsung.gamestudio.screens.MainMenuScreen;
 import ru.samsung.gamestudio.screens.GameScreen;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class MyGdxGame extends Game {
     public OrthographicCamera camera;
-    public Vector3 touch;
-    public SoundManager soundManager;
     public GameScreen gameScreen;
+    public SoundManager soundManager;
+    public Vector3 touch;
 
     @Override
     public void create() {
-        camera = new OrthographicCamera();
-        camera.setToOrtho(false, GameSettings.SCREEN_WIDTH, GameSettings.SCREEN_HEIGHT);
-        touch = new Vector3();
-        
-        // Инициализируем менеджер звуков
-        soundManager = new SoundManager();
-        
-        // Запускаем с главного меню
-        setScreen(new MainMenuScreen(this));
+        this.touch = new Vector3();
+        this.soundManager = new SoundManager();
+
+        setupCamera();
+
+        this.setScreen(new MainMenuScreen(this));
     }
-    
+
+    private void setupCamera() {
+        this.camera = new OrthographicCamera();
+        this.camera.setToOrtho(false, GameSettings.SCREEN_WIDTH, GameSettings.SCREEN_HEIGHT);
+        this.camera.update();
+    }
+
     @Override
     public void dispose() {
         super.dispose();
-        if (soundManager != null) {
-            soundManager.dispose();
-        }
+        if (soundManager != null) soundManager.dispose();
+        if (gameScreen != null) gameScreen.dispose();
     }
 }

@@ -4,40 +4,46 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
-public class TextView extends View{
+public class TextView extends View {
 
-    protected BitmapFont font;
     protected String text;
+    protected BitmapFont font;
+
+    public TextView(BitmapFont font, float x, float y, String text) {
+        super(x, y);
+        this.font = font;
+        updateTextContent(text);
+    }
 
     public TextView(BitmapFont font, float x, float y) {
         super(x, y);
         this.font = font;
     }
 
-    public TextView(BitmapFont font, float x, float y, String text) {
-        this(font, x, y);
-        this.text = text;
-
-        GlyphLayout glyphLayout = new GlyphLayout(font, text);
-        width = glyphLayout.width;
-        height = glyphLayout.height;
+    public void setText(String text) {
+        updateTextContent(text);
     }
 
-    public void setText(String text) {
-        this.text = text;
-        GlyphLayout glyphLayout = new GlyphLayout(font, text);
-        width = glyphLayout.width;
-        height = glyphLayout.height;
+    private void updateTextContent(String newText) {
+        this.text = newText;
+        if (this.font != null && this.text != null) {
+            GlyphLayout layout = new GlyphLayout(this.font, this.text);
+            this.width = layout.width;
+            this.height = layout.height;
+        }
     }
 
     @Override
     public void draw(SpriteBatch batch) {
-        font.draw(batch, text, x, y + height);
+        if (text != null) {
+            font.draw(batch, text, x, y + height);
+        }
     }
 
     @Override
     public void dispose() {
-        font.dispose();
+        if (this.font != null) {
+            this.font.dispose();
+        }
     }
-
 }

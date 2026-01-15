@@ -10,118 +10,100 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CoinManager {
-    private List<Coin> coins;
-    private String[] coinTextures;
-    private float spawnTimer;
-    private float spawnInterval;
-    private float minSpawnInterval;
-    private float maxSpawnInterval;
-    private int totalCoinsCollected;
+    private List<Coin> coins = new ArrayList<>();
     private SoundManager soundManager;
+    private String[] coinTextures;
+    private float spawnInterval;
+    private float spawnTimer = 0;
+    private float maxSpawnInterval = 3.0f;
+    private float minSpawnInterval = 2.0f;
+    private int totalCoinsCollected = 0;
 
     public CoinManager(SoundManager soundManager) {
-        this.coins = new ArrayList<>();
-        this.coinTextures = GameResources.COIN_TEXTURES;
-        this.spawnTimer = 0;
-        this.minSpawnInterval = 2.0f; // Минимальный интервал между спавном монет
-        this.maxSpawnInterval = 3.0f; // Максимальный интервал между спавном монет
-        this.spawnInterval = maxSpawnInterval;
-        this.totalCoinsCollected = 0;
         this.soundManager = soundManager;
+        this.coinTextures = GameResources.COIN_TEXTURES;
+        this.spawnInterval = maxSpawnInterval;
 
-        // Создаем пул монет
-        for (int i = 0; i < 10; i++) { // 8 монет в пуле
-            coins.add(new Coin(coinTextures[i % coinTextures.length]));
+        int poolSize = 10;
+        for (int i = 0; i < poolSize; i++) {
+            this.coins.add(new Coin(this.coinTextures[i % this.coinTextures.length]));
+        }
+    }
+
+    public int getTotalCoinsCollected() {
+        return this.totalCoinsCollected;
+    }
+
+    public void draw(SpriteBatch batch) {
+        for (Coin c : this.coins) {
+            c.draw(batch);
         }
     }
 
     public void update(float delta, Player player) {
-        // Обновляем таймер спавна
-        spawnTimer += delta;
+        this.spawnTimer += delta;
 
-        // Спавним монету если пришло время
-        if (spawnTimer >= spawnInterval) {
-            spawnCoin(player);
-            spawnTimer = 0;
-            // Случайный интервал для следующей монеты
-            spawnInterval = minSpawnInterval + (float)(Math.random() * (maxSpawnInterval - minSpawnInterval));
+        if (this.spawnTimer >= this.spawnInterval) {
+            generateCoin();
+            this.spawnTimer = 0;
+            this.spawnInterval = minSpawnInterval + (float) (Math.random() * (maxSpawnInterval - minSpawnInterval));
         }
 
-        // Обновляем все активные монеты
-        for (Coin coin : coins) {
-            coin.update(delta);
+        for (int i = 0; i < coins.size(); i++) {
+            coins.get(i).update(delta);
         }
 
-        // Проверяем коллизии с игроком
-        checkCollisions(player);
+        processCollisions(player);
     }
 
-    private void spawnCoin(Player player) {
-        Coin coin = null;
-        // Ищем неактивную монету в пуле
+    private void generateCoin() {
+        Coin availableCoin = null;
         for (Coin c : coins) {
             if (!c.isActive()) {
-                coin = c;
+                availableCoin = c;
                 break;
             }
         }
 
-        if (coin != null) {
-            // Спавним монету в случайной позиции в игровой зоне
-            float playAreaHeight = GameResources.PLAY_AREA_TOP - GameResources.PLAY_AREA_BOTTOM;
-            float yPosition = GameResources.PLAY_AREA_BOTTOM +
-                (float)(Math.random() * (playAreaHeight - coin.getHeight()));
-            coin.spawn(yPosition);
+        if (availableCoin != null) {
+            float areaHeight = GameResources.PLAY_AREA_TOP - GameResources.PLAY_AREA_BOTTOM;
+            float yPos = GameResources.PLAY_AREA_BOTTOM + (float) (Math.random() * (areaHeight - availableCoin.getHeight()));
+            availableCoin.spawn(yPos);
         }
     }
 
-    private void checkCollisions(Player player) {
-        for (Coin coin : coins) {
-            if (coin.isActive() && coin.isCollidingWith(player)) {
-                // Игрок собрал монету
-                coin.setActive(false);
-                totalCoinsCollected += coin.getValue();
-                // Воспроизводим звук подбора монеты
-                if (soundManager != null) {
-                    soundManager.playCoinSound();
+    private void processCollisions(Player player) {
+        for (Coin c : coins) {
+            if (c.isActive() && c.isCollidingWith(player)) {
+                c.setActive(false);
+                this.totalCoinsCollected += c.getValue();
+                if (this.soundManager != null) {
+                    this.soundManager.playCoinSound();
                 }
-                System.out.println("Coin collected! Total: " + totalCoinsCollected);
             }
         }
     }
 
-    public void draw(SpriteBatch batch) {
-        for (Coin coin : coins) {
-            coin.draw(batch);
+    public int getActiveCoinsCount() {
+        int activeCount = 0;
+        for (Coin c : coins) {
+            if (c.isActive()) activeCount++;
+        }
+        return activeCount;
+    }
+
+    public void reset() {
+        this.totalCoinsCollected = 0;
+        this.spawnTimer = 0;
+        this.spawnInterval = maxSpawnInterval;
+        for (Coin c : coins) {
+            c.setActive(false);
         }
     }
 
     public void dispose() {
-        for (Coin coin : coins) {
-            coin.dispose();
+        for (Coin c : coins) {
+            c.dispose();
         }
-    }
-
-    // Геттеры
-    public int getTotalCoinsCollected() {
-        return totalCoinsCollected;
-    }
-
-    public int getActiveCoinsCount() {
-        int count = 0;
-        for (Coin coin : coins) {
-            if (coin.isActive()) count++;
-        }
-        return count;
-    }
-
-    public void reset() {
-        for (Coin coin : coins) {
-            coin.setActive(false);
-        }
-        totalCoinsCollected = 0;
-        spawnTimer = 0;
-        spawnInterval = maxSpawnInterval;
     }
 }
-
